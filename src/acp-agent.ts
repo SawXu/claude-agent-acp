@@ -780,13 +780,7 @@ export class ClaudeAcpAgent implements Agent {
               throw RequestError.authRequired();
             }
 
-            const content =
-              message.type === "assistant"
-                ? // Handled by stream events above
-                  message.message.content.filter(
-                    (item) => !["text", "thinking"].includes(item.type),
-                  )
-                : message.message.content;
+            const content = message.message.content;
 
             for (const notification of toAcpNotifications(
               content,
@@ -1286,6 +1280,8 @@ export class ClaudeAcpAgent implements Agent {
         ...process.env,
         ...userProvidedOptions?.env,
         ...createEnvForGateway(this.gatewayAuthMeta),
+        // Prevent nested session detection when running inside Claude Code
+        CLAUDECODE: undefined,
       },
       // Override certain fields that must be controlled by ACP
       cwd: params.cwd,
